@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>❤️ 给你的一封情书</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0c0026 0%, #1a0033 25%, #2d0040 50%, #1a0033 75%, #0c0026 100%);
+            background-size: 400% 400%;
+            animation: bgShift 20s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            cursor: default;
+            user-select: none;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { background-position: 0% 50%; }
+            25% { background-position: 100% 0%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+        }
+
+        /* ========== 星星 ========== */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--dur) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.8); }
+        }
+
+        /* ========== 流星 ========== */
+        .shooting-star {
+            position: fixed;
+            top: -10px;
+            width: 3px;
+            height: 80px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+            border-radius: 50%;
+            animation: shoot var(--sdur) linear infinite;
+            animation-delay: var(--sdelay);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes shoot {
+            0% {
+                opacity: 0;
+                transform: translateX(0) translateY(0) rotate(-35deg);
+            }
+            5% {
+                opacity: 1;
+            }
+            15% {
+                opacity: 0;
+                transform: translateX(-500px) translateY(500px) rotate(-35deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-500px) translateY(500px) rotate(-35deg);
+            }
+        }
+
+        /* ========== 爱心粒子 ========== */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            animation: floatUp var(--fh-dur) ease-in forwards;
+            animation-delay: var(--fh-delay);
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: translateX(0) translateY(0) scale(0) rotate(0deg);
+            }
+            10% {
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(var(--fh-drift)) translateY(-110vh) scale(1.2) rotate(var(--fh-rot));
+            }
+        }
+
+        /* ========== 主卡片 ========== */
+        .main-card {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 50px 40px 40px;
+            max-width: 520px;
+            width: 90%;
+            text-align: center;
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 80px rgba(255, 80, 120, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: cardIn 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ========== 顶部爱心 ========== */
+        .heart-icon {
+            font-size: 60px;
+            animation: heartbeat 1.2s ease-in-out infinite;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            56% { transform: scale(1); }
+        }
+
+        /* ========== 标题 ========== */
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(255, 150, 180, 0.6);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: rgba(255, 200, 220, 0.7);
+            margin-bottom: 30px;
+            letter-spacing: 4px;
+        }
+
+        /* ========== 打字机文案 ========== */
+        .typewriter-box {
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .typewriter-text {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.8;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 200, 220, 0.4);
+            min-height: 80px;
+            transition: opacity 0.3s;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 20px;
+            background: #ff6b8a;
+            margin-left: 2px;
+            animation: blink 0.8s step-end infinite;
+            vertical-align: text-bottom;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ========== 按钮区 ========== */
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 14px 36px;
+            font-size: 17px;
+            font-weight: 600;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+            font-family: inherit;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff6b8a, #ff3d6e);
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(255, 60, 110, 0.4);
+            z-index: 2;
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(255, 60, 110, 0.6);
+        }
+
+        .btn-yes:active {
+            transform: translateY(-1px) scale(0.97);
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 1;
+            transition: all 0.15s ease;
+        }
+
+        .btn-no:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-no.running {
+            position: fixed;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        /* ========== 成功状态 ========== */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: overlayIn 0.5s ease forwards;
+        }
+
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success-box {
+            background: rgba(20, 0, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 100, 150, 0.5);
+            border-radius: 24px;
+            padding: 50px 40px;
+            text-align: center;
+            animation: successBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            box-shadow: 0 0 80px rgba(255, 80, 120, 0.3);
+            max-width: 450px;
+            width: 90%;
+        }
+
+        @keyframes successBounce {
+            from { opacity: 0; transform: scale(0.3); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .success-emoji {
+            font-size: 80px;
+            animation: heartbeat 0.8s ease-in-out infinite;
+        }
+
+        .success-text {
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+            margin: 20px 0;
+            text-shadow: 0 0 30px rgba(255, 100, 150, 0.6);
+        }
+
+        .success-sub {
+            color: rgba(255, 200, 220, 0.8);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        /* ========== 烟花 Canvas ========== */
+        #firework-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 101;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 480px) {
+            .main-card {
+                padding: 36px 20px 30px;
+            }
+            .title {
+                font-size: 22px;
+            }
+            .typewriter-text {
+                font-size: 15px;
+            }
+            .btn {
+                padding: 12px 28px;
+                font-size: 15px;
+            }
+            .btn-group {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <!-- 流星 -->
+    <div id="shooting-stars"></div>
+
+    <!-- 爱心粒子 -->
+    <div class="hearts-container" id="hearts"></div>
+
+    <!-- 烟花画布 -->
+    <canvas id="firework-canvas" style="display:none;"></canvas>
+
+    <!-- 主卡片 -->
+    <div class="main-card" id="mainCard">
+        <div class="heart-icon">💖</div>
+        <h1 class="title">给 你 的 一 封 情 书</h1>
+        <p class="subtitle">✨ 请 认 真 阅 读 ✨</p>
+
+        <div class="typewriter-box">
+            <p class="typewriter-text" id="typewriter"></p>
+        </div>
+
+        <div class="btn-group" id="btnGroup">
+            <button class="btn btn-yes" id="btnYes">
+                💕 我 愿 意
+            </button>
+            <button class="btn btn-no" id="btnNo">
+                🤔 再 想 想
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 星空背景 ====================
+        (function createStars() {
+            const container = document.getElementById('stars');
+            const count = 200;
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const size = Math.random() * 2.5 + 0.5;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const dur = Math.random() * 3 + 2;
+                const delay = Math.random() * 5;
+                html += `<div class="star" style="
+                    width:${size}px; height:${size}px;
+                    left:${x}%; top:${y}%;
+                    --dur:${dur}s; --delay:${delay}s;
+                "></div>`;
+            }
+            container.innerHTML = html;
+        })();
+
+        // ==================== 流星 ====================
+        (function createShootingStars() {
+            const container = document.getElementById('shooting-stars');
+            let html = '';
+            for (let i = 0; i < 4; i++) {
+                const left = Math.random() * 80 + 5;
+                const sdur = Math.random() * 3 + 3;
+                const sdelay = Math.random() * 10;
+                html += `<div class="shooting-star" style="
+                    left:${left}%;
+                    --sdur:${sdur}s;
+                    --sdelay:${sdelay}s;
+                "></div>`;
+            }
+            container.innerHTML = html;
+        })();
+
+        // ==================== 浮动爱心粒子 ====================
+        function spawnHeart() {
+            const container = document.getElementById('hearts');
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.textContent = ['💕', '💖', '💗', '💝', '✨', '💫', '🌹', '💘'][Math.floor(Math.random() * 8)];
+            heart.style.left = Math.random() * 95 + '%';
+            heart.style.fontSize = (Math.random() * 20 + 14) + 'px';
+            heart.style.setProperty('--fh-dur', (Math.random() * 5 + 6) + 's');
+            heart.style.setProperty('--fh-delay', (Math.random() * 2) + 's');
+            heart.style.setProperty('--fh-drift', (Math.random() * 120 - 60) + 'px');
+            heart.style.setProperty('--fh-rot', (Math.random() * 360) + 'deg');
+            container.appendChild(heart);
+
+            setTimeout(() => heart.remove(), 10000);
+        }
+        setInterval(spawnHeart, 600);
+        for (let i = 0; i < 8; i++) setTimeout(spawnHeart, i * 400);
+
+        // ==================== 打字机效果 ====================
+        const messages = [
+            '从遇见你的那天起，\n我的世界就变成了彩色 🎨',
+            '你的笑容，\n比今天的星空还要迷人 ✨',
+            '我喜欢你，\n像春风走了八千里不问归期 🌸',
+            '你愿意成为我故事里，\n永远的主角吗？ 💑',
+        ];
+
+        let msgIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typewriterEl = document.getElementById('typewriter');
+        const cursorEl = document.createElement('span');
+        cursorEl.className = 'cursor';
+        typewriterEl.parentElement.appendChild(cursorEl);
+
+        function typeLoop() {
+            const currentMsg = messages[msgIndex];
+            const speed = isDeleting ? 40 : 80;
+
+            if (!isDeleting && charIndex <= currentMsg.length) {
+                typewriterEl.innerHTML = currentMsg.substring(0, charIndex).replace(/\n/g, '<br>');
+                charIndex++;
+                if (charIndex > currentMsg.length) {
+                    setTimeout(() => { isDeleting = true; typeLoop(); }, 3000);
+                    return;
+                }
+            } else if (isDeleting && charIndex >= 0) {
+                typewriterEl.innerHTML = currentMsg.substring(0, charIndex).replace(/\n/g, '<br>');
+                charIndex--;
+                if (charIndex < 0) {
+                    isDeleting = false;
+                    charIndex = 0;
+                    msgIndex = (msgIndex + 1) % messages.length;
+                }
+            }
+            setTimeout(typeLoop, speed);
+        }
+        typeLoop();
+
+        // ==================== 拒绝按钮逃跑 ====================
+        const btnNo = document.getElementById('btnNo');
+        const btnYes = document.getElementById('btnYes');
+        let noHoverCount = 0;
+
+        btnNo.addEventListener('mouseenter', (e) => {
+            noHoverCount++;
+
+            // 按钮逃跑
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const bw = btnNo.offsetWidth;
+            const bh = btnNo.offsetHeight;
+
+            let newX, newY;
+            const margin = 20;
+
+            if (noHoverCount <= 5) {
+                // 前几次在按钮组附近小范围移动
+                const rect = btnNo.getBoundingClientRect();
+                newX = rect.left + (Math.random() * 200 - 100);
+                newY = rect.top + (Math.random() * 200 - 100);
+            } else if (noHoverCount <= 12) {
+                // 后面全屏范围逃跑
+                newX = margin + Math.random() * (vw - bw - margin * 2);
+                newY = margin + Math.random() * (vh - bh - margin * 2);
+            } else {
+                // 飞出屏幕外
+                newX = vw + 100;
+                newY = vh + 100;
+            }
+
+            // 限制在屏幕内
+            newX = Math.max(margin, Math.min(newX, vw - bw - margin));
+            newY = Math.max(margin, Math.min(newY, vh - bh - margin));
+
+            btnNo.classList.add('running');
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = newX + 'px';
+            btnNo.style.top = newY + 'px';
+
+            // 按钮文案变化
+            const noTexts = [
+                '🤔 再 想 想', '😅 别 点 我', '🏃 我 跑！',
+                '💨 追 不 到', '😂 点 愿 意 吧', '🙈 你 抓 不 到',
+            ];
+            btnNo.textContent = noTexts[Math.min(noHoverCount - 1, noTexts.length - 1)];
+
+            // 让 YES 按钮变大变诱人
+            const scale = 1 + noHoverCount * 0.08;
+            const yesPadding = 14 + noHoverCount * 3;
+            btnYes.style.transform = `scale(${Math.min(scale, 1.6)})`;
+            btnYes.style.padding = `14px ${Math.min(yesPadding, 52)}px`;
+            btnYes.style.boxShadow = `0 ${8 + noHoverCount * 3}px ${30 + noHoverCount * 5}px rgba(255, 60, 110, ${0.4 + noHoverCount * 0.06})`;
+        });
+
+        btnNo.addEventListener('click', (e) => {
+            e.preventDefault();
+            // 被点到了，弹个提示
+            const tip = document.createElement('div');
+            tip.style.cssText = `
+                position: fixed;
+                left: ${e.clientX}px;
+                top: ${e.clientY - 40}px;
+                color: #ff6b8a;
+                font-size: 18px;
+                font-weight: bold;
+                pointer-events: none;
+                z-index: 200;
+                animation: floatUp 1.5s ease-out forwards;
+            `;
+            tip.textContent = '点这里！👉';
+            document.body.appendChild(tip);
+            setTimeout(() => tip.remove(), 1500);
+
+            // 重新逃跑
+            btnNo.dispatchEvent(new Event('mouseenter'));
+        });
+
+        // 手机端触摸支持
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            noHoverCount++;
+            btnNo.dispatchEvent(new Event('mouseenter'));
+            btnNo.click();
+        });
+
+        // ==================== 烟花特效 ====================
+        const canvas = document.getElementById('firework-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8,
+                };
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+                this.size = Math.random() * 3 + 1;
+                this.gravity = 0.04;
+            }
+
+            update() {
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.decay;
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class Firework {
+            constructor(x, y) {
+                this.particles = [];
+                const colors = [
+                    '#ff6b8a', '#ff3d6e', '#ff9aa2', '#ffb7b2',
+                    '#ffdac1', '#e2f0cb', '#b5ead7', '#c7ceea',
+                    '#ff85a2', '#ffd700', '#ff69b4', '#ff1493',
+                ];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const particleCount = 80;
+
+                for (let i = 0; i < particleCount; i++) {
+                    this.particles.push(new Particle(x, y, color));
+                }
+            }
+
+            update() {
+                this.particles.forEach(p => p.update());
+                this.particles = this.particles.filter(p => p.alpha > 0);
+            }
+
+            draw(ctx) {
+                this.particles.forEach(p => p.draw(ctx));
+            }
+
+            get alive() {
+                return this.particles.length > 0;
+            }
+        }
+
+        let fireworks = [];
+        let fireworksRunning = false;
+
+        function launchFirework() {
+            const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+            const y = Math.random() * canvas.height * 0.5 + canvas.height * 0.1;
+            fireworks.push(new Firework(x, y));
+        }
+
+        function animateFireworks() {
+            if (!fireworksRunning) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            fireworks.forEach(f => {
+                f.update();
+                f.draw(ctx);
+            });
+            fireworks = fireworks.filter(f => f.alive);
+
+            requestAnimationFrame(animateFireworks);
+        }
+
+        function startFireworks() {
+            canvas.style.display = 'block';
+            fireworksRunning = true;
+            animateFireworks();
+
+            // 连续发射烟花
+            for (let i = 0; i < 20; i++) {
+                setTimeout(launchFirework, i * 200);
+            }
+            // 持续发射
+            const interval = setInterval(() => {
+                if (!fireworksRunning) {
+                    clearInterval(interval);
+                    return;
+                }
+                launchFirework();
+            }, 600);
+
+            // 30秒后停止
+            setTimeout(() => {
+                fireworksRunning = false;
+                canvas.style.display = 'none';
+                clearInterval(interval);
+            }, 30000);
+        }
+
+        // ==================== 点击"我愿意" ====================
+        btnYes.addEventListener('click', () => {
+            // 隐藏主卡片
+            document.getElementById('mainCard').style.display = 'none';
+
+            // 启动烟花
+            startFireworks();
+
+            // 显示成功弹窗
+            const overlay = document.createElement('div');
+            overlay.className = 'success-overlay';
+            overlay.innerHTML = `
+                <div class="success-box">
+                    <div class="success-emoji">💑</div>
+                    <div class="success-text">太 好 了 ！</div>
+                    <p class="success-sub">
+                        从今天开始，<br>
+                        你就是我最重要的人啦 💕<br><br>
+                        我会用一生去珍惜你、守护你 🌟
+                    </p>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            // 疯狂发射爱心
+            const megaHearts = setInterval(() => {
+                for (let i = 0; i < 3; i++) spawnHeart();
+            }, 100);
+            setTimeout(() => clearInterval(megaHearts), 8000);
+
+            // 点击弹窗关闭
+            overlay.addEventListener('click', () => {
+                overlay.remove();
+                fireworksRunning = false;
+                canvas.style.display = 'none';
+            });
+        });
+
+        // ==================== 窗口大小调整 ====================
+        window.addEventListener('resize', () => {
+            if (btnNo.classList.contains('running')) {
+                const rect = btnNo.getBoundingClientRect();
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                if (rect.right > vw) btnNo.style.left = (vw - rect.width - 20) + 'px';
+                if (rect.bottom > vh) btnNo.style.top = (vh - rect.height - 20) + 'px';
+            }
+        });
+
+        console.log('💖 表白神器已就绪！');
+        console.log('💡 提示：试试去点"再想想"按钮 😉');
+    </script>
+</body>
+</html>
